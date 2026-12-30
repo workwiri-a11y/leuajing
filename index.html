@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>เหลือจริง</title>
+<meta name="claude:search" content="Profit checker for Thai marketplace sellers on Shopee, Lazada and TikTok Shop. Load an order export, enter product costs, and see which items lose money after fees and what price to set. Thai interface in green, pink and white with a bar of where each 100 baht goes and an editable product list. Also known as a seller profit or GP fee calculator.">
+<meta name="description" content="หาสินค้าที่ขายแล้วขาดทุนบน Shopee, Lazada และ TikTok Shop จากไฟล์คำสั่งซื้อ พร้อมราคาที่ควรตั้ง">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#eef7f2);--soft:light-dark(#53605a,#a3b8ad);--line:light-dark(#d5ddd9,#234236);--green:light-dark(#00a86b,#0b7a51);--ongreen:light-dark(#04140d,#fff);--pink:light-dark(#ffd6e0,#5a1830);--onpink:light-dark(#4d0a20,#ffe3ea);--bad:light-dark(#b3123f,#ff8fab);--good:light-dark(#00704a,#4fd6a0);--field:light-dark(#fff,#0b2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",Thonburi,"Leelawadee UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+h1{font-size:clamp(32px,5.4vw,52px);line-height:1.2;margin:14px 0 8px;font-weight:700;max-width:17em;text-wrap:balance}
+h2{font-size:26px;line-height:1.3;margin:0 0 10px}h3{font-size:18px;margin:0 0 4px}p{margin:0 0 12px;max-width:66ch}
+a{color:inherit}button,input,select,textarea,.btn{font:inherit;min-height:44px;border-radius:6px;color:var(--ink)}
+input,select,textarea{border:1px solid var(--soft);background:var(--field);padding:8px 10px;width:100%}
+button,.btn{border:1px solid currentColor;background:transparent;padding:8px 16px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.main{background:#0b0f0d;color:#fff;border-color:#0b0f0d}
+:focus-visible,.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.top{background:var(--green);color:var(--ongreen)}.top button{color:inherit}.top button.main,.top .btn.main{color:#fff}
+.brand{font-weight:700;font-size:20px}.acts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.over{outline:4px dashed currentColor;outline-offset:-10px}
+.bar{display:flex;height:clamp(92px,14vw,140px);margin:24px 0 8px;border-radius:6px;overflow:hidden;background:#0b0f0d}
+.bar div{padding:10px 0 0 12px;overflow:hidden;white-space:nowrap;line-height:1.3;transition:width .3s}.bar b{display:block;font-size:clamp(20px,3.4vw,34px)}
+.b1{background:#0b0f0d;color:#fff}.b2{background:#ffd6e0;color:#4d0a20}.b3{background:#d9e2dd;color:#0b0f0d}.b4{background:#fff;color:#00593a}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}
+.lose{background:var(--pink);color:var(--onpink)}.lose .in{display:grid;grid-template-columns:auto 1fr;gap:8px 28px;align-items:center}.lose b{font-size:clamp(30px,5vw,46px);line-height:1.1}.lose p{margin:0}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end;margin:14px 0}
+label{display:block;font-size:14px}label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;min-height:0;flex:none;accent-color:#00875a}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}.tools input{flex:1 1 200px;width:auto}
+.row{display:grid;grid-template-columns:minmax(0,2.6fr) .6fr 1fr 1fr 1.05fr 1.1fr 1.15fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row>*{text-align:right}.row>:first-child{text-align:left}.row small,.note{color:var(--soft);font-size:14px}.row small{display:block;line-height:1.4}
+.head{font-size:14px;color:var(--soft);border:0;padding-bottom:4px}.row input{text-align:right}
+.neg{color:var(--bad);font-weight:700}.pos{color:var(--good);font-weight:700}.nm{display:block;overflow-wrap:anywhere;line-height:1.4}
+.msg{padding:12px 14px;border:1px solid currentColor;border-radius:6px;margin:14px 0 0;max-width:70ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 48px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}ol,ul{padding-left:1.3em;margin:0 0 12px}li{margin:4px 0}.alt{border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:760px){.bar span{display:none}.head{display:none}.row{grid-template-columns:1fr 1fr;gap:6px 14px;padding:16px 0}.row>*{text-align:left}.row>:first-child{grid-column:1/-1}.row>[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:400;color:var(--soft)}.row input{text-align:left}.lose .in{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="band top" id="drop"><div class="in">
+<div class="brand">เหลือจริง</div>
+<h1 id="find">กำลังคำนวณ</h1>
+<p id="sub"></p>
+<div class="acts"><label class="btn main" for="file" style="font-size:16px">เลือกไฟล์คำสั่งซื้อ</label><input type="file" id="file" accept=".xlsx,.csv,.txt" multiple>
+<button id="demo" hidden>กลับไปดูตัวอย่าง</button></div>
+<div class="msg" id="msg" role="status" hidden></div>
+<div class="bar" id="bar" role="img"></div><p class="key" id="key"></p>
+</div></header>
+<section class="band lose" id="lose"><div class="in"><b id="lostN"></b><p id="lostT"></p></div></section>
+<main class="band"><div class="in">
+<h2>ใส่ต้นทุน แล้วดูว่าควรตั้งราคาเท่าไร</h2>
+<p class="note">ค่าที่ใส่จะถูกจำไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น ไฟล์คำสั่งซื้อไม่ถูกส่งไปที่ไหน</p>
+<div class="sets">
+<label>หมวดสินค้าหลัก<select id="cat"></select></label>
+<label>ประเภทร้าน<select id="mall"><option value="0">ร้านทั่วไป</option><option value="1">Mall</option></select></label>
+<label>กำไรที่อยากได้ (%)<input id="goal" type="number" inputmode="decimal" min="0" max="80" step="any"></label>
+<label>ค่ากล่องและแพ็กต่อออเดอร์ (บาท)<input id="pack" type="number" inputmode="decimal" min="0" step="any"></label>
+<label>ค่าโฆษณา (% ของยอดขาย)<input id="ads" type="number" inputmode="decimal" min="0" max="80" step="any"></label>
+<label>ค่าคอมมิชชันของร้านเอง (%)<input id="own" type="number" inputmode="decimal" min="0" max="60" step="any" placeholder="ใช้อัตราประกาศ"></label>
+</div>
+<label class="ck"><input type="checkbox" id="relief"><span>ร้านได้สิทธิ์ลดค่า GP แล้ว (1 ธ.ค. 2569 ถึง 31 พ.ค. 2570)</span></label>
+<label class="ck" id="urBox"><input type="checkbox" id="useRates"><span>คำนวณจากอัตราประกาศ แทนค่าธรรมเนียมจริงในไฟล์ Shopee</span></label>
+<div class="tools"><input id="q" type="search" placeholder="ค้นหาสินค้าหรือรหัส" aria-label="ค้นหาสินค้าหรือรหัส"><button id="pasteBtn" aria-expanded="false" aria-controls="pasteBox">วางต้นทุนจาก Excel</button><button id="save">บันทึกผลเป็น CSV</button></div>
+<div id="pasteBox" hidden><label>รหัสสินค้า ตามด้วยต้นทุน บรรทัดละรายการ<textarea id="paste" rows="5" placeholder="TS-BLK-M	85"></textarea></label><div class="acts"><button id="useCosts">ใช้ต้นทุนนี้</button></div></div>
+<div class="row head" aria-hidden="true"><span>สินค้า</span><span>ขายได้</span><span>ราคาเฉลี่ย</span><span>ค่าธรรมเนียม/ชิ้น</span><span>ต้นทุน/ชิ้น</span><span>กำไรรวม</span><span>ราคาที่ควรตั้ง</span></div>
+<div id="list"></div>
+<p class="note" id="more"></p>
+<p class="note">ราคาที่ควรตั้งคือราคาหลังหักส่วนลดของร้านแล้ว กำไรที่แสดงยังไม่หักภาษีเงินได้ ค่าแรง และค่าเช่า</p>
+</div></main>
+<section class="band alt"><div class="in two">
+<div><h2>สิทธิ์ลดค่า GP</h2><p id="reliefT"></p><p class="note">บุคคลธรรมดายอดขายไม่เกิน 1.8 ล้านบาทต่อปี หรือนิติบุคคลไม่เกิน 3.5 ล้านบาท และจดทะเบียนแล้ว ไม่รวมสินค้าอิเล็กทรอนิกส์ ข่าวให้มาแค่ช่วงอัตรา เราจึงคิดจากอัตราสูงสุดของช่วง ตัวเลขจริงดูได้ใน Seller Centre (<a href="https://www.thaipbs.or.th/news/content/571788">Thai PBS</a>)</p></div>
+<div><h2>วิธีเอาไฟล์ออกมา</h2><ol><li>เปิด Seller Centre ในคอมพิวเตอร์ แล้วไปที่หน้าคำสั่งซื้อ</li><li>เลือกช่วงวันที่ เช่น 30 วันล่าสุด แล้วกดส่งออก</li><li>เอาไฟล์ .xlsx หรือ .csv มาเปิดที่ปุ่มด้านบน เลือกหลายไฟล์พร้อมกันได้</li></ol><p class="note">ไฟล์ Shopee ที่มีค่าคอมมิชชันอยู่แล้ว เราใช้ตัวเลขจริงในไฟล์ ส่วน Lazada และ TikTok Shop คำนวณจากอัตราประกาศ</p></div>
+</div></section>
+<section class="band alt"><div class="in"><h2>อัตราที่ใช้คำนวณ</h2><p class="note">รวม VAT 7% แล้ว เป็นอัตราหลักของหมวด หมวดย่อยบางหมวดต่างจากนี้ ถ้ารู้อัตราของร้านให้ใส่ในช่อง "ค่าคอมมิชชันของร้านเอง"</p>
+<div class="scroll"><table id="rates"></table></div>
+<p class="note" style="margin-top:12px">นอกจากนี้ทุกแพลตฟอร์มเก็บค่าธุรกรรม 3.21% ส่วน Shopee และ TikTok Shop เก็บอีก 1.07 บาทต่อออเดอร์ ช่อง TikTok Shop รวมค่าสนับสนุนการเติบโต ซึ่งเก็บไม่เกิน 199 บาทต่อชิ้น ค่าโปรแกรมเสริม เช่น ส่งฟรีหรือโค้ดคุ้ม ไม่รวมในอัตรานี้ ที่มา: <a href="https://help.shopee.co.th/portal/4/article/77254">Shopee</a>, <a href="https://flowaccount.com/blog/?p=22145">FlowAccount</a>, <a href="https://khummai.com/shopee-fees">KhumMai</a> และ <a href="https://www.dataglasslabs.com/research/marketplace-fees">DataGlass Marketplace Fee Dataset (Thailand) v2026.08.25</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> ตรวจเมื่อ 30 ธ.ค. 2569</p>
+<p class="note">เหลือจริงเป็นเครื่องมืออิสระ ไม่ได้เป็นส่วนหนึ่งของ Shopee, Lazada หรือ TikTok Shop</p></div></section>
+<script src="core.js"></script>
+<script>{
+const $=i=>document.getElementById(i),L=window.LJ,KEY='leuajing.v1';
+const baht=(n,d=0)=>(n<0?'−':'')+'฿'+Math.abs(n).toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const FIELDS=['cat','mall','goal','pack','ads','own','relief','useRates'],DEF={cat:'fashion',mall:'0',goal:'15',pack:'6',ads:'5',own:'',relief:false,useRates:false};
+// ร้านตัวอย่าง: [รหัส, ชื่อ, ราคา, ต้นทุน, จำนวน, แพลตฟอร์ม]
+const DEMO=[['TS-OVR','เสื้อยืดโอเวอร์ไซซ์',199,82,64,'shopee'],['BAG-CV','กระเป๋าผ้าแคนวาส',129,95,58,'shopee'],['SCK-5','ถุงเท้าข้อสั้น 5 คู่',89,66,91,'tiktok'],['CAP-DN','หมวกแก๊ปเดนิม',159,61,37,'tiktok'],['SRT-LN','เสื้อเชิ้ตลินิน',390,168,29,'shopee'],['SDL-EVA','รองเท้าแตะ EVA',149,116,46,'lazada'],['PNT-WD','กางเกงขากว้าง',329,142,33,'tiktok'],['SCF-SQ','ผ้าพันคอสี่เหลี่ยม',119,38,22,'lazada']];
+const demoLines=()=>DEMO.flatMap(([k,n,p,,q,f])=>Array.from({length:q},(_,i)=>({platform:f,order:k+i,key:k,name:n,qty:1,net:p})));
+const demoCosts=Object.fromEntries(DEMO.map(d=>[d[0],String(d[3])]));
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+let demo=true,lines=demoLines(),costs=Object.assign(Object.create(null),saved.costs),dcosts={...demoCosts},set={...DEF,...saved.set},res,limit=100,info='';
+const C=()=>demo?dcosts:costs,opt=()=>({...set,mall:set.mall==='1'});
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({costs,set}))}catch{}};
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+$('cat').append(...Object.entries(L.CATS).map(([v,t])=>new Option(t,v)));
+
+function calc(){res=L.summarise(lines,C(),opt())}
+function top(){
+  const r=res,n=r.items.length,bad=r.losers.length;
+  $('find').textContent=!r.known?`พบ ${n} สินค้า ใส่ต้นทุนเพื่อดูกำไร`:bad?`${bad} จาก ${r.known} สินค้า ขายแล้วขาดทุน`:`ทั้ง ${r.known} สินค้าที่ใส่ต้นทุน ยังมีกำไร`;
+  $('sub').textContent=demo?'นี่คือร้านตัวอย่าง เลือกไฟล์คำสั่งซื้อจาก Shopee, Lazada หรือ TikTok Shop เพื่อดูร้านของคุณ':info+(r.known<n?` ยังไม่ได้ใส่ต้นทุน ${n-r.known} สินค้า`:'');
+  $('demo').hidden=demo;
+  const b=$('bar'),k=$('key');b.replaceChildren();k.replaceChildren();
+  const show=r.known&&r.net>0;b.hidden=k.hidden=!show;
+  if(show){
+    const parts=[['ต้นทุนสินค้า',r.cost,'b1'],['ค่าธรรมเนียม',r.fee,'b2'],['แพ็กและโฆษณา',r.other,'b3'],['เหลือจริง',Math.max(0,r.profit),'b4']],sum=parts.reduce((a,p)=>a+p[1],0);
+    for(const[t,v,c]of parts){const w=v/sum*100;if(w<=0)continue;const d=el('div',c);d.style.width=w+'%';if(w>9)d.append(el('b','',baht(v/r.net*100)));if(w>17)d.append(el('span','',t));b.append(d)}
+    k.append(el('span','','จากทุก ฿100 ที่ขายได้:'));for(const[t,v]of parts)k.append(el('span','',t+' '+baht(t==='เหลือจริง'?r.profit/r.net*100:v/r.net*100)));
+    b.setAttribute('aria-label',k.textContent);
+  }
+  $('lose').hidden=!bad;
+  if(bad){const w=r.losers[0];$('lostN').textContent=baht(-r.lost);$('lostT').textContent=`คือเงินที่หายไปกับสินค้าที่ขาดทุนในช่วงนี้ หนักสุดคือ ${w.name} ขาดทุนชิ้นละ ${baht(-w.profit/w.qty,2)}`+(w.need?` ต้องขายที่ ${baht(w.need)} จึงจะได้กำไรตามเป้า`:'')}
+  const base={...opt(),useRates:true,own:''},a=L.summarise(lines,C(),{...base,relief:false}).items,z=L.summarise(lines,C(),{...base,relief:true}).items,f=x=>x.reduce((s,i)=>s+i.fee,0),d=f(a)-f(z);
+  $('reliefT').textContent=d>0?`ถ้าร้านนี้ได้สิทธิ์ ค่าธรรมเนียมจากยอดขายชุดนี้จะลดลงอย่างน้อยราว ${baht(d)} และหลัง 31 พ.ค. 2570 ค่าธรรมเนียมจะกลับไปเท่าเดิม ควรคำนวณราคาใหม่ก่อนวันนั้น`:'หมวดหรือประเภทร้านที่เลือกไม่ได้ประโยชน์จากมาตรการนี้ หรือยังประเมินจากข้อมูลที่ประกาศไม่ได้';
+  $('urBox').hidden=!lines.some(l=>l.act!=null);
+}
+const put=(n,c,x)=>{n.className=c;n.textContent=x};
+function fill(row,i){
+  const[,qty,price,fee,,pr,need]=row.children;qty.textContent=i.qty.toLocaleString('th-TH');price.textContent=baht(i.price,2);fee.textContent=baht(i.fee/i.qty,2);
+  if(i.profit==null){put(pr,'note','รอต้นทุน');put(need,'note','รอต้นทุน');return}
+  put(pr,i.profit<0?'neg':'pos',baht(i.profit));if(i.margin!=null)pr.append(el('small','',(i.margin*100).toFixed(1)+'%'));
+  if(i.need==null){put(need,'neg','ตั้งราคาไม่ได้');need.append(el('small','','ค่าใช้จ่ายรวมกับเป้าเกิน 100%'));return}
+  const gap=i.need-i.price;put(need,'',baht(i.need));need.append(el('small','',gap>0?'เพิ่ม '+baht(gap,2):'ราคาตอนนี้ถึงเป้าแล้ว'));
+}
+function list(){
+  const q=$('q').value.trim().toLowerCase(),all=res.items.filter(i=>!q||(i.key+' '+i.name).toLowerCase().includes(q)),box=$('list');box.replaceChildren();
+  for(const i of all.slice(0,limit)){
+    const row=el('div','row'),n=el('div');row.dataset.id=i.id;n.append(el('span','nm',i.name||i.key),el('small','',L.RATES[i.platform].name+' · '+i.key));
+    const cell=l=>{const s=el('div');s.dataset.l=l;return s},c=cell('ต้นทุน/ชิ้น'),inp=el('input');
+    Object.assign(inp,{type:'number',min:'0',step:'any',inputMode:'decimal',value:C()[i.key]??'',placeholder:'บาท'});inp.setAttribute('aria-label','ต้นทุนต่อชิ้นของ '+(i.name||i.key));inp.dataset.key=i.key;c.append(inp);
+    row.append(n,cell('ขายได้'),cell('ราคาเฉลี่ย'),cell('ค่าธรรมเนียม/ชิ้น'),c,cell('กำไรรวม'),cell('ราคาที่ควรตั้ง'));fill(row,i);box.append(row);
+  }
+  const m=$('more');m.replaceChildren();
+  if(!all.length)m.textContent='ไม่พบสินค้าที่ค้นหา';
+  else if(all.length>limit){const b=el('button','',`แสดงเพิ่ม (เหลืออีก ${all.length-limit})`);b.onclick=()=>{limit+=200;list()};m.append(b)}
+}
+// พิมพ์ต้นทุน: อัปเดตตัวเลขในแถวเดิม ไม่สลับลำดับระหว่างพิมพ์
+function refresh(){calc();top();const by=new Map(res.items.map(i=>[i.id,i]));for(const r of $('list').children){const i=by.get(r.dataset.id);if(i)fill(r,i)}}
+const all=()=>{calc();top();list()};
+$('list').addEventListener('input',e=>{const k=e.target.dataset.key;if(k==null)return;const c=C();if(e.target.value===''||e.target.value<0)delete c[k];else c[k]=e.target.value;for(const o of $('list').querySelectorAll('input'))if(o!==e.target&&o.dataset.key===k)o.value=e.target.value;if(!demo)store();refresh()});
+const load=()=>FIELDS.forEach(f=>{const e=$(f);if(e.type==='checkbox')e.checked=!!set[f];else e.value=set[f]});
+let raw=[];// เก็บแถวดิบไว้ตีความใหม่เมื่อเปลี่ยนหมวด
+function reparse(){lines=[];let o=0,s=0;const ps=new Set();for(const r of raw){const x=L.parse(r,opt());for(const l of x.lines)lines.push(l);o+=x.orders;s+=x.skipped;ps.add(L.RATES[x.platform].name)}info=`${[...ps].join(', ')} ${o.toLocaleString('th-TH')} ออเดอร์`+(s?` ข้ามรายการที่ยกเลิก คืนสินค้า หรือยังไม่ชำระ ${s.toLocaleString('th-TH')} แถว`:'')+'.'}
+FIELDS.forEach(f=>$(f).addEventListener('input',()=>{const e=$(f);set[f]=e.type==='checkbox'?e.checked:e.value;store();if(!demo)reparse();refresh()}));
+$('q').addEventListener('input',()=>{limit=100;list()});
+const ERR={OLD_XLS:'เป็น Excel รุ่นเก่า (.xls) เปิดใน Excel แล้วบันทึกเป็น .xlsx ก่อน',TOO_BIG:'ไฟล์ใหญ่เกินไป ลองส่งออกช่วงวันที่สั้นลง',BAD_FILE:'เปิดไฟล์ไม่ได้ ไฟล์อาจเสียหรือมีรหัสผ่าน',NO_HEADER:'ไม่พบคอลัมน์คำสั่งซื้อที่รู้จัก ใช้ไฟล์ส่งออกคำสั่งซื้อจาก Seller Centre',EMPTY:'ไม่มีออเดอร์ที่นับยอดได้ในไฟล์'};
+async function open(files){
+  if(!files.length)return;say('กำลังอ่านไฟล์');const got=[],bad=[];
+  for(const f of files){try{const sheets=await L.readFile(f),r=sheets.find(s=>L.detect(s));if(!r)throw Error('NO_HEADER');if(!L.parse(r,opt()).lines.length)throw Error('EMPTY');got.push(r)}catch(e){bad.push(f.name+': '+(ERR[e.message]||ERR.BAD_FILE))}}
+  if(got.length){raw=got;demo=false;limit=100;$('q').value='';reparse();all()}
+  say(bad.join(' / '));
+}
+$('file').onchange=async e=>{await open([...e.target.files]);e.target.value=''};
+const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');open([...e.dataTransfer.files])};
+$('demo').onclick=()=>{demo=true;raw=[];lines=demoLines();say('');all()};
+$('pasteBtn').onclick=()=>{const b=$('pasteBox');b.hidden=!b.hidden;$('pasteBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('paste').focus()};
+$('useCosts').onclick=()=>{const p=L.parseCosts($('paste').value),keys=new Map(res.items.map(i=>[i.key.toLowerCase(),i.key]));let n=0;const miss=[];for(const k in p){const t=keys.get(k.toLowerCase());if(t){C()[t]=String(p[k]);n++}else miss.push(k)}if(!demo)store();all();say(`ใส่ต้นทุนแล้ว ${n} รายการ`+(miss.length?` ไม่พบรหัส: ${miss.slice(0,5).join(', ')}${miss.length>5?' และอื่น ๆ':''}`:''));$('msg').scrollIntoView({block:'center'})};
+$('save').onclick=async()=>{
+  const r2=n=>n==null?'':Math.round(n*100)/100,data=L.toCsv([['แพลตฟอร์ม','รหัส','สินค้า','จำนวน','ราคาเฉลี่ย','ค่าธรรมเนียมต่อชิ้น','ต้นทุนต่อชิ้น','กำไรรวม','กำไร %','ราคาที่ควรตั้ง'],...res.items.map(i=>[L.RATES[i.platform].name,i.key,i.name,i.qty,r2(i.price),r2(i.fee/i.qty),r2(i.cost),r2(i.profit),i.margin==null?'':r2(i.margin*100),i.need??''])]),filename='leuajing.csv';
+  try{
+    if(window.claude){const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename,data});return}
+    const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);
+  }catch{say('บันทึกไฟล์ไม่สำเร็จ ลองกดอีกครั้ง หรือเปิดหน้านี้ในเบราว์เซอร์บนคอมพิวเตอร์')}
+};
+$('rates').innerHTML='<thead><tr><th>หมวด</th>'+Object.values(L.RATES).map(r=>`<th>${r.name}<br><small>${r.asOf}</small></th>`).join('')+'</tr></thead><tbody>'+Object.entries(L.CATS).map(([c,t])=>`<tr><td>${t}</td>`+Object.values(L.RATES).map(r=>`<td>${r.com[c].map(x=>(x+(r.cgf[c]||0)).toFixed(2)+'%').join(' / ')}</td>`).join('')+'</tr>').join('')+'</tbody><tfoot><tr><td colspan="4">ร้านทั่วไป / Mall</td></tr></tfoot>';
+const start=d=>{if(d&&d.raw&&d.raw.length){raw=d.raw;demo=false}if(d&&d.dcosts)dcosts=d.dcosts;load();if(!demo)reparse();all()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({raw,dcosts}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
